@@ -25,6 +25,10 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# Databricks notebooks: spark, dbutils and display are built in, and src is added to the path first
+"notebooks/*.py" = ["E402", "F821"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
