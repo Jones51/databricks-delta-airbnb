@@ -1,0 +1,30 @@
+[project]
+name = "databricks-delta-airbnb"
+version = "0.1.0"
+description = "Incremental Delta Lake pipeline over Inside Airbnb snapshots with PySpark"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# No runtime dependencies: Databricks provides Spark and Delta.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    # delta-spark 4.4.1 requires pyspark<=4.2.0, so upgrade the two together
+    "delta-spark==4.4.1",
+    "pyspark==4.2.0",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

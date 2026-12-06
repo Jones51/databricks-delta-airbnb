@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info
+.venv
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local configuration: never commit
+.env
+*.env
+!*.env.example
+.databricks/
+.databrickscfg
+credentials*
+
+# Datasets (too large for Git) and Spark outputs
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# Jupyter / IDE
+.ipynb_checkpoints/
+.vscode/
