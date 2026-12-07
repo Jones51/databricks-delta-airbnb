@@ -18,7 +18,7 @@ WITH with_previous AS (
 SELECT
     *,
     price - previous_price AS price_change,
-    ROUND(price_change / previous_price * 100, 2) AS price_change_pct
+    ROUND(price_change / NULLIF(previous_price, 0) * 100, 2) AS price_change_pct
 FROM with_previous
 WHERE previous_snapshot_date IS NOT NULL
 """
