@@ -9,12 +9,14 @@ A PySpark pipeline that loads two snapshots of the London [Inside Airbnb](https:
 
 **Running the same load twice changes nothing:** the second `MERGE` reports 0 updates and 0 inserts.
 
-```mermaid
-flowchart LR
-    A["CSV files<br/>Unity Catalog volume"] -->|"clean, type, hash"| B["listings_snapshots<br/>one row per listing and date"]
-    B -->|"MERGE"| C["listings_current<br/>latest version of each listing"]
-    B -->|"LAG"| D["listing_price_changes<br/>price change between dates"]
-```
+## Business problem
+
+Listing data arrives as periodic full snapshots. The goal is to keep one up-to-date row per listing without duplicates, keep the history, and measure how prices moved between snapshots.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
+  <img alt="CSV snapshots in a Unity Catalog volume are cleaned and hashed into listings_snapshots, which feeds listings_current through MERGE and listing_price_changes through LAG." src="docs/diagrams/architecture.png" width="100%">
+</picture>
 
 ## Results
 
@@ -65,6 +67,11 @@ Late files are safe too. The `MERGE` source keeps only the newest row of each li
 - **`bedrooms` is not loaded.** It is empty in 26% of the June rows and 0.05% of the September rows, which would look like thousands of changes.
 - **A price change is not proof of a host decision.** Season and the dates quoted during the scrape can also move the price.
 
+## Known limitations
+
+- About 35% of the September rows are marked `previous scrape`, carried over from an earlier scrape. They are included in the results.
+- In `listings_current`, `snapshot_date` is the date of the last change, not the last time the listing was seen.
+
 ## Tests
 
 The transformations are Python functions, so they run outside Databricks with local Spark and Delta. [GitHub Actions](.github/workflows/ci.yml) runs the [tests](tests/) on every push. They cover:
@@ -98,6 +105,9 @@ export UV_PROJECT_ENVIRONMENT=~/.venvs/databricks-delta-airbnb
    ```
 
 2. Download the detailed London `listings.csv.gz` of each snapshot and upload them to the volume as `2026-06-listings.csv.gz` and `2026-09-listings.csv.gz`.
+
+   ![Unity Catalog volume with the June and September listings files](img/databricks-volumes_v2.png)
+
 3. In your Home folder, create a Git folder from this repository.
 4. Run [`01_load_snapshot`](notebooks/01_load_snapshot.py) with `snapshot_month` = `2026-06`, then [`02_merge_current`](notebooks/02_merge_current.py).
 5. Repeat both with `2026-09`, then run [`03_price_changes`](notebooks/03_price_changes.py).
@@ -112,6 +122,7 @@ export UV_PROJECT_ENVIRONMENT=~/.venvs/databricks-delta-airbnb
 │   ├── current.py        # MERGE into the current table
 │   └── price_changes.py  # LAG over the history
 ├── tests/                # local Spark and Delta tests
+├── docs/diagrams/        # architecture diagram (light and dark)
 └── img/                  # screenshots
 ```
 
