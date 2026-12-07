@@ -1,40 +1,9 @@
-import csv
 from datetime import date
 from decimal import Decimal
 
 import pytest
 
-from airbnb_delta.listings import clean_listings, read_listings_csv, write_snapshot
-
-RAW_ROW = {
-    "id": "1710933572119600327",
-    "scrape_id": "20260619061251",
-    "last_scraped": "2026-06-20",
-    "source": "city scrape",
-    "name": "Flat near the park",
-    "host_id": "42",
-    "neighbourhood_cleansed": "Camden",
-    "property_type": "Entire rental unit",
-    "room_type": "Entire home/apt",
-    "accommodates": "2",
-    "minimum_nights": "3",
-    "price": "$95.00",
-}
-
-
-@pytest.fixture
-def load(spark, tmp_path):
-    """Write rows to a real CSV file and run them through the read and clean steps."""
-
-    def _load(*changes):
-        path = tmp_path / "listings.csv"
-        with path.open("w", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=RAW_ROW)
-            writer.writeheader()
-            writer.writerows(RAW_ROW | change for change in changes)
-        return clean_listings(read_listings_csv(spark, str(path)))
-
-    return _load
+from airbnb_delta.listings import write_snapshot
 
 
 def test_clean_listings_parses_price_and_types(load):

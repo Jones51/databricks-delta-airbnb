@@ -43,4 +43,5 @@ display(
 
 # COMMAND ----------
 
-display(spark.sql(f"DESCRIBE HISTORY {TABLE}"))
+# Only these columns: the full history also shows the user's email and account id
+display(spark.sql(f"DESCRIBE HISTORY {TABLE}").select("version", "timestamp", "operation", "operationMetrics"))
