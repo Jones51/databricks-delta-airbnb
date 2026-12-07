@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 03 · Price changes between snapshots
 # MAGIC Rebuilds `listing_price_changes` from the history, with one row per listing and pair of consecutive snapshots.

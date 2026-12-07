@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 02 · Update the current listings
 # MAGIC Merges the latest version of each listing from `listings_snapshots` into `listings_current`.

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 01 · Load a listings snapshot
 # MAGIC Reads one Inside Airbnb file from the volume and stores it in `listings_snapshots`.
